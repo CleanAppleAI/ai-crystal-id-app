@@ -1,0 +1,162 @@
+import zipfile
+import os
+
+# Pfad zur HTML-Datei
+html_filename = "/mnt/data/colorgy_landingpage.html"
+zip_filename = "/mnt/data/colorgy_landingpage.zip"
+
+# HTML-Inhalt aus vorherigem Schritt
+html_content = """
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colorgy Crystal AI Scan app</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-color: #fff;
+  --text-color: #2E1A47;
+  --accent-color: #C68642;
+  --button-bg: #FF2D95;
+  --button-text: #fff;
+  --button-hover: #C68642;
+  --card-bg: rgba(255,255,255,0.9);
+  --shadow-color: rgba(46,26,71,0.15);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: var(--bg-color); color: var(--text-color); font-family:'Roboto', sans-serif; line-height:1.6; scroll-behavior: smooth; }
+a { color: inherit; text-decoration:none; }
+h1,h2,h3,h4,h5 { font-family:'Montserrat', sans-serif; }
+header { display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; position:sticky; top:0; background:#fff; z-index:100; box-shadow:0 2px 15px var(--shadow-color);}
+header h1 { font-size:1.8rem; }
+nav a { margin-left:1.5rem; font-weight:600; transition:0.3s; }
+nav a:hover { color: var(--accent-color); }
+.hero { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6rem 2rem; background: linear-gradient(to bottom right, #fff, #fdf4f0);}
+.hero h2 { font-size:3rem; margin-bottom:1rem; color: var(--text-color);}
+.hero p { font-size:1.2rem; margin-bottom:2rem; color:#555; max-width:600px; }
+.hero button { background: var(--button-bg); color: var(--button-text); padding:1rem 2rem; border:none; border-radius:12px; font-weight:bold; cursor:pointer; transition:0.3s; box-shadow:0 5px 15px var(--shadow-color);}
+.hero button:hover { background: var(--button-hover); transform: translateY(-3px); }
+section { padding:4rem 2rem; max-width:1200px; margin:auto; }
+.card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:2rem; }
+.card { background: var(--card-bg); padding:2rem; border-radius:16px; box-shadow:0 10px 30px var(--shadow-color); transition: transform 0.3s; backdrop-filter: blur(10px);}
+.card:hover { transform: translateY(-5px); }
+.card h3 { margin-bottom:1rem; font-size:1.5rem; color: var(--text-color);}
+.card p { color:#555; }
+.pricing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:2rem; margin-top:2rem; }
+.pricing-card { background: var(--card-bg); padding:2rem; border-radius:16px; box-shadow:0 10px 30px var(--shadow-color); text-align:center; transition:0.3s; backdrop-filter: blur(10px);}
+.pricing-card:hover { transform: translateY(-5px); }
+.pricing-card h3 { margin-bottom:0.5rem; font-size:1.5rem; color: var(--text-color);}
+.pricing-card p { color:#555; margin-bottom:1rem; }
+.pricing-card .price { font-size:2rem; font-weight:bold; margin-bottom:1rem; color: var(--accent-color);}
+.pricing-card button { background: var(--button-bg); color: var(--button-text); padding:0.8rem 1.5rem; border:none; border-radius:12px; cursor:pointer; transition:0.3s; box-shadow:0 5px 15px var(--shadow-color);}
+.pricing-card button:hover { background: var(--button-hover); transform: translateY(-3px); }
+.testimonial { text-align:center; margin-bottom:2rem; }
+.testimonial p { font-style:italic; color:#555; margin-bottom:1rem; }
+.testimonial h4 { font-weight:bold; color:var(--text-color); }
+#about p { text-align:center; color:#555; max-width:700px; margin:auto; }
+#contact p { text-align:center; color:#555; }
+.parallax { background: url('https://images.unsplash.com/photo-1609941234567-fakeimage?fit=crop&w=1200&q=80') no-repeat center center/cover; height:300px; margin-bottom:2rem; border-radius:16px; transform: translateZ(0); }
+footer { text-align:center; padding:2rem; border-top:1px solid #eee; color:#555; }
+@media (max-width:600px){
+  header { flex-direction:column; align-items:flex-start; }
+  nav { margin-top:1rem; }
+  .hero h2 { font-size:2rem; }
+  .hero p { font-size:1rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Colorgy Crystal Scan</h1>
+  <nav>
+    <a href="#hero">Home</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#testimonials">Reviews</a>
+    <a href="#about">About</a>
+    <a href="#contact">Kontakt</a>
+  </nav>
+</header>
+<section id="hero" class="hero">
+  <h2>Entdecke die Welt deiner Kristalle</h2>
+  <p>Scanne, analysiere und erhalte tiefe Einblicke – Free & Pro Versionen verfügbar.</p>
+  <button>Scan starten</button>
+</section>
+<section id="features">
+  <h2 style="text-align:center;margin-bottom:2rem;">Features</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Free Scan</h3>
+      <p>5 Scans pro Tag, schnelle Kristall-Identifikation, Basisinfos.</p>
+    </div>
+    <div class="card">
+      <h3>Pro Scan</h3>
+      <p>Unbegrenzte Scans, detaillierte Analyse, spirituelle Bedeutungen.</p>
+    </div>
+    <div class="card">
+      <h3>Premium Insights</h3>
+      <p>Exklusive Kristallkarten, Tipps & tiefgehende Analysen für Enthusiasten.</p>
+    </div>
+  </div>
+</section>
+<div class="parallax"></div>
+<section id="pricing">
+  <h2 style="text-align:center;margin-bottom:2rem;">Pricing</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <h3>Freemium</h3>
+      <p>5 Scans pro Tag</p>
+      <div class="price">0€</div>
+      <button>Jetzt starten</button>
+    </div>
+    <div class="pricing-card">
+      <h3>Pro</h3>
+      <p>Unbegrenzte Scans & Insights</p>
+      <div class="price">6,99€/Monat</div>
+      <button>Upgrade</button>
+    </div>
+    <div class="pricing-card">
+      <h3>Premium</h3>
+      <p>Alle Features + Exklusive Inhalte</p>
+      <div class="price">39,99€/Monat</div>
+      <button>Upgrade</button>
+    </div>
+  </div>
+</section>
+<section id="testimonials">
+  <h2 style="text-align:center;margin-bottom:2rem;">Was Nutzer sagen</h2>
+  <div class="testimonial">
+    <p>"Die App ist einfach unglaublich – endlich erkenne ich jeden Kristall sofort!"</p>
+    <h4>- Anna K.</h4>
+  </div>
+  <div class="testimonial">
+    <p>"Pro-Version lohnt sich absolut, die Insights sind der Wahnsinn."</p>
+    <h4>- Marco P.</h4>
+  </div>
+</section>
+<section id="about">
+  <h2 style="text-align:center;margin-bottom:2rem;">Über Colorgy</h2>
+  <p>Colorgy verbindet kristallklare Identifikation, spirituelle Insights und tiefgehende Analysen in einer modernen Oberfläche. Für Enthusiasten, Sammler und spirituelle Suchende.</p>
+</section>
+<section id="contact">
+  <h2 style="text-align:center;margin-bottom:2rem;">Kontakt & FAQ</h2>
+  <p>Support: support@colorgy.com | Häufige Fragen: <a href="#">FAQ</a></p>
+</section>
+<footer>
+  &copy; 2026 Colorgy. Alle Rechte vorbehalten.
+</footer>
+</body>
+</html>
+"""
+
+# HTML speichern
+with open(html_filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+# ZIP erstellen
+with zipfile.ZipFile(zip_filename, "w") as zipf:
+    zipf.write(html_filename, os.path.basename(html_filename))
+
+zip_filename
